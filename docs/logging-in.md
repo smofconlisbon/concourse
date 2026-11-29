@@ -137,6 +137,11 @@ user = portal
 password = ...
 ;event_id = 1
 ;table_prefix =
+
+; member type code = role. The role is granted at login to members of that
+; type and removed from everyone else.
+;member_type_roles[A] = in-person
+;member_type_roles[V] = online
 ```
 
 The connection is MySQL or MariaDB, and the account only needs `SELECT` on
@@ -148,3 +153,12 @@ found, and the member number is the badge number. A member
 without an email address of their own uses the email of the lead member of
 their group, so everyone who shares an email gets the chooser after logging in.
 The name is the badge name, or the first and last name without one.
+
+`member_type_roles` maps Conreg member type codes, as shown under Member
+Types in Conreg's admin, to roles given at [email login](#email-login).
+Several types can map to the same role. Like the OIDC `role_map`, a role named
+in `member_type_roles` is set at every login, so it is removed from members
+whose type doesn't grant it, even if it was given by hand. Other roles are
+untouched. The roles must already exist. Roles only change when a member logs
+in, so a member whose type changes keeps their old roles until then. See
+[Roles given at login](roles-and-permissions.md#roles-given-at-login).

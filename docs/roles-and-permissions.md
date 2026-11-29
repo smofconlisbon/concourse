@@ -80,9 +80,11 @@ define('DEFAULT_ROLES_BY_BADGE', [
 
 The `oidc` provider can also set roles from the provider's claims with
 `role_map`; see [OpenID Connect login](logging-in.md#openid-connect-login).
+With the Conreg member source, email login can set roles from the member type
+with `member_type_roles`; see [Conreg](logging-in.md#conreg).
 
-Logging in can undo a change made by hand. A role in the OIDC `role_map` is
-set from the provider's claims at every login, and a role listed for a badge in
+Logging in can undo a change made by hand. A role in the OIDC `role_map` or
+Conreg `member_type_roles` is set at every login, and a role listed for a badge in
 `DEFAULT_ROLES_BY_BADGE` is given back at every login. The Manage roles page
 marks these roles. You cannot remove a role from yourself if that would take
 away your own `manage-roles`.

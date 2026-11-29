@@ -202,6 +202,12 @@ define('OIDC_CLIENT_ID', config_get('oidc', 'client_id'));
 define('OIDC_SCOPES', array_map('trim', config_get('oidc', 'scopes', ['openid', 'email', 'profile'])));
 define('OIDC_CLAIMS', array_map('trim', config_get('oidc', 'claims', [])) + ['email' => 'email', 'name' => 'name']);
 define('OIDC_ROLE_MAP', array_map('trim', config_get('oidc', 'role_map', [])));
+
+// The `conreg` member source's `member_type_roles` maps a Conreg member type
+// code to the role it grants. See the README.
+define('CONREG_MEMBER_TYPE_ROLES', trim((string) config_get('auth', 'member_source')) === 'conreg'
+  ? array_map('trim', config_get('conreg_db', 'member_type_roles', []))
+  : []);
 // Whether logging out of the portal also logs out at the provider
 define('OIDC_PROVIDER_LOGOUT', in_array(strtolower(trim((string) config_get('oidc', 'provider_logout'))), ['1', 'true', 'yes', 'on'], true));
 // Where a member signed in through the provider changes their password

@@ -9,7 +9,8 @@ require_once(__DIR__ . '/MemberSource.php');
 //
 // Only paid, approved members with a member number are found, and the member
 // number is the badge number. A member without an email address of their own
-// logs in with the email of the lead member of their group.
+// logs in with the email of the lead member of their group. The member type
+// gives the member a role through [conreg_db] member_type_roles.
 class ConregMemberSource implements MemberSource {
   private const EFFECTIVE_EMAIL = "COALESCE(NULLIF(TRIM(m.email), ''), lead_m.email)";
 
@@ -17,7 +18,7 @@ class ConregMemberSource implements MemberSource {
 
   public function members_for_email(string $email): array {
     $rows = $this->query(
-      "SELECT m.member_no, m.first_name, m.last_name, m.badge_name, " . self::EFFECTIVE_EMAIL . " AS email
+      "SELECT m.member_no, m.first_name, m.last_name, m.badge_name, m.member_type, " . self::EFFECTIVE_EMAIL . " AS email
        FROM " . $this->members_with_lead() . "
        WHERE LOWER(" . self::EFFECTIVE_EMAIL . ") = LOWER(?) AND m.eid = ? AND " . $this->member_conditions('m') . "
        ORDER BY m.member_no",
@@ -29,7 +30,7 @@ class ConregMemberSource implements MemberSource {
   public function search(string $query): array {
     $like = '%' . strtr($query, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
     $rows = $this->query(
-      "SELECT m.member_no, m.first_name, m.last_name, m.badge_name, " . self::EFFECTIVE_EMAIL . " AS email
+      "SELECT m.member_no, m.first_name, m.last_name, m.badge_name, m.member_type, " . self::EFFECTIVE_EMAIL . " AS email
        FROM " . $this->members_with_lead() . "
        WHERE m.eid = ? AND " . $this->member_conditions('m') . "
          AND (m.member_no = ?
@@ -64,7 +65,14 @@ class ConregMemberSource implements MemberSource {
       'badge_no' => (string) $row['member_no'],
       'name' => $name,
       'email' => (string) $row['email'],
+      'roles' => $this->roles_for_member_type(trim((string) $row['member_type'])),
+      'managed_roles' => array_values(array_unique(array_values(CONREG_MEMBER_TYPE_ROLES))),
     ];
+  }
+
+  private function roles_for_member_type(string $member_type): array {
+    $role = CONREG_MEMBER_TYPE_ROLES[$member_type] ?? '';
+    return $role === '' ? [] : [$role];
   }
 
   private function event_id(): int {

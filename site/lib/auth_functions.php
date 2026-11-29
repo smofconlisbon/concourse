@@ -219,6 +219,9 @@ function role_login_sync_note($badge_no, $role_name) {
   if (in_array('oidc', AUTH_PROVIDERS, true) && in_array($role_name, OIDC_ROLE_MAP, true)) {
     return 'Set by the login provider each time they log in';
   }
+  if (in_array('local', AUTH_PROVIDERS, true) && in_array($role_name, CONREG_MEMBER_TYPE_ROLES, true)) {
+    return 'Set from their Conreg member type each time they log in';
+  }
   if (in_array($badge_no, DEFAULT_ROLES_BY_BADGE[$role_name] ?? [], true)) {
     return 'Given to this badge number each time they log in';
   }

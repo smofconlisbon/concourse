@@ -10,6 +10,10 @@
 interface MemberSource {
   // Members identified by the email, case-insensitively, each as
   // ['badge_no' => ..., 'name' => ..., 'email' => ...]. Empty when none.
+  //
+  // A member may also have 'roles', the role names to give them at login, and
+  // 'managed_roles', the roles the source decides: any of these missing from
+  // 'roles' are removed at login. See Identity.
   public function members_for_email(string $email): array;
 
   // Members whose badge number is the query, or whose name or email contains

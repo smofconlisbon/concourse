@@ -304,6 +304,8 @@ class LocalProvider implements AuthProvider, InlineLoginForm {
       $member['badge_no'],
       $member['email'],
       $member['name'],
+      roles: $member['roles'] ?? null,
+      managed_roles: $member['managed_roles'] ?? null,
       offer_password: !db_email_has_password_auth($member['email']) && !db_password_prompt_dismissed($member['email']),
     );
   }
