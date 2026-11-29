@@ -26,12 +26,12 @@ render_header(
     </li>
     <li>
       <p>Saturday, 5<sup>th</sup> December</p>
-      <p><a href="https://map.smofconlisbon.org/map/first-floor/room/event-registration" target="_blank">First floor</a></p>
+      <p><a href="https://map.smofconlisbon.org/map/ground-floor/room/event-registration" target="_blank">Ground floor</a></p>
       <p>9am&ndash;noon (day membership and badge pickup)</p>
     </li>
     <li>
       <p>Sunday, 6<sup>th</sup> December</p>
-      <p><a href="https://map.smofconlisbon.org/map/first-floor/room/event-registration" target="_blank">First floor</a></p>
+      <p><a href="https://map.smofconlisbon.org/map/ground-floor/room/event-registration" target="_blank">Ground floor</a></p>
       <p>9am&ndash;noon (day membership)</p>
     </li>
   </ul>

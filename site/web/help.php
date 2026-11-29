@@ -26,7 +26,7 @@ render_header(
   <h3>In person</h3>
   <h4><a name="registration-desk">Registration desk</a></h4>
   <p>For registration questions and problems.</p>
-  <p>Located on the <a href="https://map.smofconlisbon.org/map/ground-floor/room/event-registration" target="_blank">ground floor</a> on Thursday and Friday, and on the <a href="https://map.smofconlisbon.org/map/first-floor/room/event-registration" target="_blank">first floor</a> on Saturday and Sunday.</p>
+  <p>Located on the <a href="https://map.smofconlisbon.org/map/ground-floor/room/event-registration" target="_blank">ground floor</a>.</p>
 
   <h4><a name="listeners">Listener</a></h4>
   <p>Talk to someone privately about a sensitive topic, including potential Code of Conduct violations.</p>
