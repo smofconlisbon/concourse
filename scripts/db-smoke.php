@@ -119,10 +119,13 @@ try {
   check('login code is single use', call('db_consume_login_code', $smoke_email, 'hash-one', 3) === false);
   call('db_create_login_code', $smoke_email, 'hash-two', $future);
   call('db_create_login_code', $smoke_email, 'hash-three', $future);
-  check('only the newest login code works', call('db_consume_login_code', $smoke_email, 'hash-two', 3) === false);
+  check('an older unexpired login code still works', call('db_consume_login_code', $smoke_email, 'hash-two', 3) === true);
+  check('using one login code consumes the others', call('db_consume_login_code', $smoke_email, 'hash-three', 3) === false);
+  call('db_create_login_code', $smoke_email, 'hash-four', $future);
   call('db_consume_login_code', $smoke_email, 'x', 3);
   call('db_consume_login_code', $smoke_email, 'x', 3);
-  check('code is invalidated after too many failures', call('db_consume_login_code', $smoke_email, 'hash-three', 3) === false);
+  call('db_consume_login_code', $smoke_email, 'x', 3);
+  check('code is invalidated after too many failures', call('db_consume_login_code', $smoke_email, 'hash-four', 3) === false);
   call('db_create_login_code', $smoke_email, 'hash-expired', time() - 10);
   check('expired login code rejected', call('db_consume_login_code', $smoke_email, 'hash-expired', 3) === false);
 

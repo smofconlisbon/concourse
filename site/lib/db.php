@@ -225,32 +225,38 @@ function db_dismiss_password_prompt($email) {
   db_upsert('password_prompt_dismissals', ['email'], [], ['email' => strtolower($email)]);
 }
 
-// Only the most recent code for an email can be used
+// Every unexpired code for an email can be used, so a code that arrives after
+// a newer one was requested still works
 function db_create_login_code($email, $code_hash, $expires_at) {
   $email = strtolower($email);
-  db_query("DELETE FROM login_codes WHERE email = ? OR expires_at < ?", [$email, date('Y-m-d H:i:s')]);
+  db_query("DELETE FROM login_codes WHERE expires_at < ?", [date('Y-m-d H:i:s')]);
   db_query(
     "INSERT INTO login_codes (email, code_hash, expires_at) VALUES (?, ?, ?)",
     [$email, $code_hash, date('Y-m-d H:i:s', $expires_at)]
   );
 }
 
-// Checks a code and consumes it when correct. A code that has been guessed
-// wrongly $max_failures times is deleted, so it cannot be brute forced.
+// Checks a code against every unexpired code for the email, and consumes them
+// all when one matches. A wrong guess counts against the newest code, which is
+// deleted once guessed wrongly $max_failures times.
 function db_consume_login_code($email, $code_hash, $max_failures) {
   $email = strtolower($email);
-  $row = db_fetch_row(
+  $rows = db_fetch_rows(
     "SELECT id, code_hash, failed_attempts FROM login_codes WHERE email = ? AND expires_at > ? ORDER BY id DESC",
     [$email, date('Y-m-d H:i:s')]
   );
-  if ($row === null) {
+  if (count($rows) === 0) {
     return false;
   }
 
-  if (hash_equals($row['code_hash'], $code_hash)) {
-    db_query("DELETE FROM login_codes WHERE email = ?", [$email]);
-    return true;
+  foreach ($rows as $candidate) {
+    if (hash_equals($candidate['code_hash'], $code_hash)) {
+      db_query("DELETE FROM login_codes WHERE email = ?", [$email]);
+      return true;
+    }
   }
+
+  $row = $rows[0];
 
   if ($row['failed_attempts'] + 1 >= $max_failures) {
     db_query("DELETE FROM login_codes WHERE id = ?", [$row['id']]);
